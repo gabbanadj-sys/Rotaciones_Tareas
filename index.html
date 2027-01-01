@@ -1216,6 +1216,48 @@ function openTextSheet(title, label, value, placeholder, onSave){
   overlay.classList.add('open');
   setTimeout(()=>{ input.focus(); input.select(); }, 60);
 }
+function openNewYearSheet(){
+  const overlay = document.getElementById('sheetOverlay');
+  const content = document.getElementById('sheetContent');
+  const nEntries = state.entries.length, nExtra = state.extraUsages.length, nPermit = state.permitUsages.length;
+  content.innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>Empezar año nuevo</h3>
+    <div class="section-note" style="margin-bottom:12px;">Deja a cero lo que elijas. Tus tareas, categorías y tipos de permiso se conservan. <strong>No se puede deshacer</strong>.</div>
+    <label class="task-row" style="cursor:pointer;"><input type="checkbox" id="nyEntries" checked style="width:20px;height:20px;"><div class="tname">Todos los registros y estadísticas (${nEntries})</div></label>
+    <label class="task-row" style="cursor:pointer;"><input type="checkbox" id="nyExtra" checked style="width:20px;height:20px;"><div class="tname">Horas extra gastadas (${nExtra})</div></label>
+    <label class="task-row" style="cursor:pointer;"><input type="checkbox" id="nyPermit" checked style="width:20px;height:20px;"><div class="tname">Permisos gastados: vuelven a su total (${nPermit})</div></label>
+    <label class="task-row" style="cursor:pointer;"><input type="checkbox" id="nyAnnual" style="width:20px;height:20px;"><div class="tname">Horas anuales (fijar de nuevo)</div></label>
+    <label class="task-row" style="cursor:pointer;"><input type="checkbox" id="nyHolidays" style="width:20px;height:20px;"><div class="tname">Festivos marcados a mano</div></label>
+    <label class="task-row" style="cursor:pointer;"><input type="checkbox" id="nyBackup" checked style="width:20px;height:20px;"><div class="tname">Descargar antes una copia de seguridad</div></label>
+    <div class="sheet-actions" style="margin-top:10px;">
+      <button class="btn-secondary" id="nyCancel">Cancelar</button>
+      <button class="btn-danger" id="nyGo" style="flex:1;">Dejar todo a cero</button>
+    </div>`;
+  document.getElementById('nyCancel').addEventListener('click', closeSheet);
+  document.getElementById('nyGo').addEventListener('click', async ()=>{
+    const v = id=>document.getElementById(id).checked;
+    if(!confirm('¿Seguro? Se borrarán para siempre los datos marcados.')) return;
+    if(v('nyBackup')){
+      try{
+        const blob = new Blob([JSON.stringify(state,null,1)], {type:'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'rotaciones-copia-'+todayStr()+'.json';
+        document.body.appendChild(a); a.click(); a.remove();
+      }catch(e){ console.error(e); }
+    }
+    if(v('nyEntries')){ state.entries = []; state.activeSession = null; }
+    if(v('nyExtra')) state.extraUsages = [];
+    if(v('nyPermit')) state.permitUsages = [];
+    if(v('nyAnnual') && state.settings) state.settings.annualHours = {};
+    if(v('nyHolidays')) Object.keys(state.holidays||{}).forEach(k=>{ if(state.holidays[k].source==='manual') delete state.holidays[k]; });
+    await persist();
+    closeSheet(); render();
+    showToast('Todo a cero. ¡Buen año nuevo!');
+  });
+  overlay.classList.add('open');
+}
 function openCategoryPickSheet(catId){
   const cat = (state.categories||[]).find(c=>c.id===catId); if(!cat) return;
   const overlay = document.getElementById('sheetOverlay');
@@ -2309,6 +2351,9 @@ function renderTareas(){
     <div class="month-scroller">${resetChips}</div>
     <div class="card" style="margin-bottom:14px;">${resetPicker}</div>
     <button class="btn-danger" id="resetPeriodBtn" style="width:100%;margin-bottom:22px;">🗑 Eliminar ${toDeleteCount} registro${toDeleteCount===1?'':'s'} de este periodo</button>
+    <div class="section-head"><h2>Año nuevo</h2></div>
+    <div class="section-note" style="margin-bottom:12px;">Deja a cero estadísticas, horas extra y permisos gastados para empezar un año limpio. Conserva tus tareas y categorías.</div>
+    <button class="btn-danger" id="newYearBtn" style="width:100%;margin-bottom:22px;">🗓 Empezar año nuevo (todo a cero)</button>
     <div class="section-head"><h2>Horas extra</h2></div>
     <div class="section-note" style="margin-bottom:12px;">Borra todos los gastos de horas extra anotados (lo ganado ese día no se ve afectado, vuelve a estar disponible). Para borrar solo uno, hazlo desde su día en la pestaña Extras.</div>
     <button class="btn-danger" id="clearExtraUsagesBtn" style="width:100%;">🗑 Borrar todas las horas extra gastadas (${usagesCount})</button>
@@ -2562,6 +2607,7 @@ function attachContentHandlers(){
   document.getElementById('resetDayInput')?.addEventListener('change', (e)=>{ resetDayValue = e.target.value; renderContent(); });
   document.getElementById('resetMonthInput')?.addEventListener('change', (e)=>{ resetMonthValue = e.target.value; renderContent(); });
   document.getElementById('resetYearInput')?.addEventListener('change', (e)=>{ resetYearValue = e.target.value; renderContent(); });
+  document.getElementById('newYearBtn')?.addEventListener('click', openNewYearSheet);
   document.getElementById('resetPeriodBtn')?.addEventListener('click', async ()=>{
     const toDeleteIds = filterEntriesByPeriod(resetPeriodType, resetDayValue, resetMonthValue, resetYearValue).map(e=>e.id);
     if(toDeleteIds.length===0){ showToast('No hay registros en ese periodo'); return; }
