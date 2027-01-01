@@ -2234,9 +2234,67 @@ function renderInformes(){
     <div class="report-actions">
       <button class="btn-report-secondary" id="shareReportBtn" style="flex:1;justify-content:center;">📤 Compartir resumen</button>
     </div>
+    <div class="section-head"><h2>Informe de permisos</h2></div>
+    <div class="section-note" style="margin-bottom:12px;">Completo: total, usado y lo que queda de cada permiso, con el detalle de cada día u hora descontados.</div>
+    <div class="report-actions">
+      <button class="btn-report-primary" id="permitPrintBtn">🖨 Imprimir</button>
+      <button class="btn-report-secondary" id="permitPdfBtn" style="flex:1;justify-content:center;">⬇️ Guardar PDF</button>
+    </div>
+    <div class="report-actions" style="margin-top:8px;">
+      <button class="btn-report-secondary" id="permitShareBtn" style="flex:1;justify-content:center;">📤 Compartir resumen</button>
+    </div>
   `;
 }
 
+function permitReportRows(t){
+  const chrono = state.permitUsages.filter(u=>u.typeId===t.id).sort((a,b)=>a.date.localeCompare(b.date));
+  let bal = t.totalDays;
+  return chrono.map(u=>{ bal -= permitUsageDays(u); return { u, bal }; });
+}
+function buildPermitPrintHTML(){
+  const genDate = new Date().toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+  const day = permitDayHours();
+  const summary = state.permitTypes.map(t=>{
+    const used = permitUsedDays(t.id);
+    return `<tr><td>${t.name}</td><td>${fmtPermitDays(t.totalDays)}</td><td>${fmtPermitDays(used)}</td><td><strong>${fmtPermitDays(t.totalDays-used)}</strong></td></tr>`;
+  }).join('');
+  const details = state.permitTypes.map(t=>{
+    const rows = permitReportRows(t);
+    const body = rows.length
+      ? rows.map(({u,bal})=>`<tr><td>${shortDateLabel(u.date)}</td><td>${u.note||''}</td><td style="text-align:right;">-${fmtUsageAmount(u)}</td><td style="text-align:right;">${fmtPermitDays(bal)}</td></tr>`).join('')
+      : '<tr><td colspan="4">Sin días ni horas usados</td></tr>';
+    return `<div class="pr-section-title">${t.name}${t.note?' — '+t.note:''}</div>
+      <table class="pr-table">
+        <thead><tr><th>Fecha</th><th>Observación</th><th style="text-align:right;">Usado</th><th style="text-align:right;">Quedan</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>`;
+  }).join('');
+  return `
+    <div class="pr-header">
+      <div>
+        <div class="pr-title">Informe de Permisos</div>
+        <div class="pr-sub">Un día de permiso = ${fmtHM(day)}</div>
+      </div>
+      <div class="pr-meta">Generado el ${genDate}<br>${state.permitTypes.length} tipo(s) de permiso</div>
+    </div>
+    <div class="pr-section-title">Resumen</div>
+    <table class="pr-table">
+      <thead><tr><th>Permiso</th><th>Total</th><th>Usado</th><th>Quedan</th></tr></thead>
+      <tbody>${summary || '<tr><td colspan="4">Sin permisos</td></tr>'}</tbody>
+    </table>
+    ${details}
+    <div class="pr-footer">Rotaciones de Tareas — informe de permisos generado automáticamente</div>`;
+}
+function buildPermitText(){
+  const lines = ['Informe de Permisos', ''];
+  state.permitTypes.forEach(t=>{
+    const used = permitUsedDays(t.id);
+    lines.push(`${t.name}: total ${fmtPermitDays(t.totalDays)} · usado ${fmtPermitDays(used)} · quedan ${fmtPermitDays(t.totalDays-used)}`);
+    permitReportRows(t).forEach(({u,bal})=> lines.push(`  ${shortDateLabel(u.date)}${u.note?' ('+u.note+')':''}: -${fmtUsageAmount(u)} → quedan ${fmtPermitDays(bal)}`));
+    lines.push('');
+  });
+  return lines.join('\n');
+}
 function getReportEntries(){
   if(reportPeriodType==='day') return entriesForDate(reportDayValue);
   if(reportPeriodType==='month') return state.entries.filter(e=>monthKey(e.date)===reportMonthValue);
@@ -2494,6 +2552,20 @@ function attachContentHandlers(){
     el.innerHTML = buildPrintHTML();
     showToast('En el cuadro que se abre, elige "Guardar como PDF"');
     window.print();
+  });
+  ['permitPrintBtn','permitPdfBtn'].forEach(id=>document.getElementById(id)?.addEventListener('click', ()=>{
+    document.getElementById('printReport').innerHTML = buildPermitPrintHTML();
+    if(id==='permitPdfBtn') showToast('En el cuadro que se abre, elige "Guardar como PDF"');
+    window.print();
+  }));
+  document.getElementById('permitShareBtn')?.addEventListener('click', async ()=>{
+    const text = buildPermitText();
+    if(navigator.share){
+      try{ await navigator.share({ title:'Informe de Permisos', text }); }catch(e){}
+    } else {
+      try{ await navigator.clipboard.writeText(text); showToast('Resumen copiado al portapapeles'); }
+      catch(e){ showToast('No se pudo compartir en este dispositivo'); }
+    }
   });
   document.getElementById('shareReportBtn')?.addEventListener('click', async ()=>{
     const entries = getReportEntries();
