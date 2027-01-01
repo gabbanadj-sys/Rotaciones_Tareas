@@ -71,10 +71,10 @@
   .header-date .d1{ font-family:'Sora',sans-serif; font-weight:700; font-size:15px; }
   .header-date .d2{ font-size:11px; color:#9aa7ba; text-transform:capitalize; }
 
-  .kpi-strip{ display:flex; gap:10px; margin-top:18px; position:relative; z-index:1; }
-  .kpi{ flex:1; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px 12px; }
+  .kpi-strip{ display:flex; gap:7px; margin-top:18px; position:relative; z-index:1; }
+  .kpi{ flex:1; min-width:0; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px 9px; }
   .kpi .lbl{ font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:#9aa7ba; text-transform:uppercase; letter-spacing:.05em; margin-bottom:3px; }
-  .kpi .val{ font-family:'Sora',sans-serif; font-weight:700; font-size:17px; color:var(--accent); }
+  .kpi .val{ font-family:'Sora',sans-serif; font-weight:700; font-size:15px; white-space:nowrap; color:var(--accent); }
 
   /* ---- content ---- */
   .content{ flex:1; padding:18px 18px 104px; overflow-y:auto; }
@@ -247,6 +247,16 @@
   details.fest-details[open] > summary::after{ transform:rotate(-90deg); }
   .num-pill{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--accent-dark); background:var(--accent-soft); padding:2px 7px; border-radius:4px; font-weight:600; }
   .letter-group{ margin-bottom:6px; }
+  .cat-head{ display:flex; align-items:center; gap:8px; margin:18px 0 8px; }
+  .cat-head:first-child{ margin-top:0; }
+  .cat-head .cat-name{ flex:1; font-family:'Sora',sans-serif; font-weight:700; font-size:13.5px; color:var(--ink); }
+  .cat-head .cat-count{ font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); }
+  .cat-head .icon-btn{ font-size:13px; }
+  .task-cat-select{ max-width:118px; font-size:11.5px; padding:5px 6px; border:1px solid var(--line); border-radius:7px; background:var(--paper); color:var(--ink); font-family:'Inter',sans-serif; }
+  .add-task-form select{ max-width:42%; font-size:13px; padding:0 8px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); }
+  .add-cat-form{ display:flex; gap:8px; margin:10px 0 6px; }
+  .add-cat-form input{ flex:1; }
+  .add-cat-form button{ background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:0 14px; font-weight:700; font-size:13px; cursor:pointer; }
   .letter-header{
     font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; color:var(--accent-dark);
     background:var(--accent-soft); padding:3px 10px; border-radius:5px; display:inline-block;
@@ -307,6 +317,22 @@
   .loading-screen{ display:flex;align-items:center;justify-content:center; height:100vh; font-family:'IBM Plex Mono',monospace; color:var(--muted); font-size:13px; }
 
   #printReport{ display:none; }
+  /* ---- pantalla interior grande (iPhone plegable / tablet) ---- */
+  @media (min-width:700px){
+    #app{ max-width:920px; box-shadow:0 0 0 1px var(--line); }
+    .topbar{ padding-left:32px; padding-right:32px; }
+    .content{ padding:26px 32px 120px; }
+    .kpi-strip{ gap:16px; }
+    .tab-btn{ font-size:12px; padding:12px 2px 14px; }
+    .tab-btn .ic{ font-size:21px; }
+    .sheet-overlay{ align-items:center; }
+    .sheet{ max-width:600px; border-radius:20px; max-height:90vh; }
+    .sheet-handle{ display:none; }
+    .fab{ right:32px; bottom:96px; }
+  }
+  @media (min-width:700px) and (orientation:landscape){
+    #app{ max-width:1100px; }
+  }
   @media print{
     body *{ visibility:hidden; }
     #printReport, #printReport *{ visibility:visible; }
@@ -460,13 +486,85 @@ function ensureNonWorkTasks(st){
 
 function makeId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 
+
+/* ============ ONE-TIME IMPORT: Excel 'Rotaciones 2026' (enero–julio) ============ */
+const EXCEL_IMPORT_ID = 'excel-2026-ene-jul';
+const EXCEL_IMPORT = {"names":["Bajar faltas","Cajas vacías","Carga Camiones","Cerradoras","Cerradoras devoluciones","Comida","Control y Acondicionamiento","Cross-Dock","Descarga estirado","Destinos","Destinos devoluciones","Encajado Colonias","Entrada Manual","Entrada Manual devoluciones","Entrada Manual Facturación","Estirado Devo Estructura","Estirado devoluciones","Exceso jornada","Expediciones","Expediciones devoluciones","Exportación","Festivo Chamorro","Formación","Grabar picos","Horas flexibles","Horno y Flejafora","Inauguraciones","Inducir","Inducir devoluciones","Montar carrusel","Pistolear","Recoger almacén","Reconocimiento","Refuerzo estructura","Remontar ubicaciones","Reoperaciones Internas","Reparto colonias","Restos facturación","RFID","RFID colonias","RFID perfumería","Robot","Salida manual silo","Ubicar Colonias","Ubicar Devoluciones","Ubicar Stock-Shop"],"e":[["2026-01-08","08:00","13:15",20],["2026-01-08","13:15","14:00",5],["2026-01-08","14:00","16:00",20],["2026-01-09","07:00","13:15",20],["2026-01-09","13:15","14:00",5],["2026-01-09","14:00","15:00",20],["2026-01-12","08:00","13:15",20],["2026-01-12","13:15","14:00",5],["2026-01-12","14:00","16:00",20],["2026-01-13","08:00","10:00",9],["2026-01-13","10:00","12:00",18],["2026-01-13","12:00","12:15",27],["2026-01-13","12:15","13:15",18],["2026-01-13","13:15","14:00",5],["2026-01-13","14:00","14:30",20],["2026-01-13","14:30","14:45",37],["2026-01-13","14:45","16:00",23],["2026-01-20","08:00","10:00",18],["2026-01-20","10:00","11:30",38],["2026-01-20","11:30","13:15",20],["2026-01-20","13:15","14:00",5],["2026-01-20","14:00","16:00",20],["2026-01-21","08:00","10:00",9],["2026-01-21","10:00","11:15",27],["2026-01-21","11:15","11:45",0],["2026-01-21","11:45","13:15",20],["2026-01-21","13:15","14:00",5],["2026-01-21","14:00","16:00",18],["2026-01-22","08:00","13:15",20],["2026-01-22","13:15","14:00",5],["2026-01-22","14:00","16:00",33],["2026-01-23","07:00","13:15",20],["2026-01-23","13:15","14:00",5],["2026-01-23","14:00","15:00",9],["2026-01-26","08:00","13:15",20],["2026-01-26","13:15","14:00",5],["2026-01-26","14:00","15:30",18],["2026-01-26","15:30","16:00",30],["2026-01-27","08:00","10:00",9],["2026-01-27","10:00","12:00",38],["2026-01-27","12:00","13:15",27],["2026-01-27","13:15","14:00",5],["2026-01-27","14:00","16:00",18],["2026-01-28","08:00","09:00",41],["2026-01-28","09:00","10:00",27],["2026-01-28","10:00","13:15",20],["2026-01-28","13:15","14:00",5],["2026-01-28","14:00","16:00",18],["2026-01-29","08:00","13:15",20],["2026-01-29","13:15","14:00",5],["2026-01-29","14:00","16:00",37],["2026-01-30","07:00","13:15",20],["2026-01-30","13:15","14:00",5],["2026-01-30","14:00","15:00",20],["2026-02-02","08:00","12:00",20],["2026-02-02","12:00","13:15",28],["2026-02-02","13:15","14:00",5],["2026-02-02","14:00","16:00",20],["2026-02-03","08:00","09:00",27],["2026-02-03","09:00","10:00",22],["2026-02-03","10:00","13:15",20],["2026-02-03","13:15","14:00",5],["2026-02-03","14:00","16:00",18],["2026-02-04","08:00","09:00",33],["2026-02-04","09:00","10:00",20],["2026-02-04","10:00","13:15",33],["2026-02-04","13:15","14:00",5],["2026-02-04","14:00","16:00",33],["2026-02-05","08:00","10:00",18],["2026-02-05","10:00","12:00",27],["2026-02-05","12:00","13:15",9],["2026-02-05","13:15","14:00",5],["2026-02-05","14:00","14:30",1],["2026-02-05","14:30","16:00",38],["2026-02-06","07:00","13:15",20],["2026-02-06","13:15","14:00",5],["2026-02-06","14:00","15:00",27],["2026-02-09","08:00","10:00",20],["2026-02-09","10:00","12:00",28],["2026-02-09","12:00","12:45",37],["2026-02-09","12:45","13:15",18],["2026-02-09","13:15","14:00",5],["2026-02-09","14:00","16:00",28],["2026-02-10","08:00","10:00",27],["2026-02-10","10:00","12:00",9],["2026-02-10","12:00","13:15",27],["2026-02-10","13:15","14:00",5],["2026-02-10","14:00","16:00",9],["2026-02-11","08:00","10:00",9],["2026-02-11","10:00","12:00",27],["2026-02-11","12:00","13:15",9],["2026-02-11","13:15","14:00",5],["2026-02-11","14:00","16:00",18],["2026-02-12","08:00","10:00",36],["2026-02-12","10:00","12:00",20],["2026-02-12","12:00","13:15",36],["2026-02-12","13:15","14:00",5],["2026-02-12","14:00","16:00",27],["2026-02-16","08:00","10:00",40],["2026-02-16","10:00","13:15",36],["2026-02-16","13:15","14:00",5],["2026-02-16","14:00","16:00",20],["2026-02-17","08:00","10:00",9],["2026-02-17","10:00","12:00",18],["2026-02-17","12:00","13:15",20],["2026-02-17","13:15","14:00",5],["2026-02-17","14:00","16:00",27],["2026-02-18","08:00","10:00",9],["2026-02-18","10:00","12:00",27],["2026-02-18","12:00","13:15",9],["2026-02-18","13:15","14:00",5],["2026-02-18","14:00","16:00",18],["2026-02-19","08:00","10:00",20],["2026-02-19","10:00","12:00",27],["2026-02-19","13:15","14:00",5],["2026-02-19","14:00","16:00",41],["2026-02-20","07:00","08:00",28],["2026-02-20","08:00","09:00",9],["2026-02-20","09:00","11:00",18],["2026-02-20","11:00","15:00",24],["2026-02-23","08:00","13:15",20],["2026-02-23","13:15","14:00",5],["2026-02-23","14:00","16:00",27],["2026-02-24","08:00","10:00",9],["2026-02-24","10:00","12:00",31],["2026-02-24","12:00","16:00",24],["2026-02-25","08:00","10:00",27],["2026-02-25","10:00","12:00",31],["2026-02-25","12:00","13:15",9],["2026-02-25","13:15","14:00",5],["2026-02-25","14:00","15:00",27],["2026-02-25","15:00","15:15",37],["2026-02-25","15:15","16:00",18],["2026-02-26","08:00","10:30",20],["2026-02-26","10:30","12:00",16],["2026-02-26","12:00","13:15",20],["2026-02-26","13:15","14:00",5],["2026-02-26","14:00","16:00",27],["2026-02-27","07:00","09:00",18],["2026-02-27","09:00","11:00",9],["2026-02-27","11:00","12:15",27],["2026-02-27","12:15","13:15",20],["2026-02-27","13:15","14:00",5],["2026-02-27","14:00","15:00",27],["2026-03-02","08:00","13:15",20],["2026-03-02","13:15","14:00",5],["2026-03-02","14:00","15:30",10],["2026-03-02","15:30","16:00",18],["2026-03-03","08:00","10:00",9],["2026-03-03","10:00","12:00",27],["2026-03-03","12:00","13:15",9],["2026-03-03","13:15","14:00",5],["2026-03-03","14:00","16:00",27],["2026-03-04","08:00","11:30",26],["2026-03-04","11:30","12:00",30],["2026-03-04","12:00","13:15",36],["2026-03-04","13:15","14:00",5],["2026-03-04","14:00","16:00",31],["2026-03-05","08:00","10:00",18],["2026-03-05","10:00","12:00",9],["2026-03-05","12:00","13:15",41],["2026-03-05","13:15","14:00",5],["2026-03-05","14:00","16:00",27],["2026-03-06","07:00","09:00",20],["2026-03-06","09:00","11:00",18],["2026-03-06","11:00","11:15",27],["2026-03-06","11:15","13:15",20],["2026-03-06","13:15","14:00",5],["2026-03-06","14:00","15:00",20],["2026-03-09","08:00","13:15",20],["2026-03-09","13:15","14:00",5],["2026-03-09","14:00","16:00",28],["2026-03-10","08:00","10:00",9],["2026-03-10","10:00","10:30",28],["2026-03-10","10:30","12:00",42],["2026-03-10","12:00","12:30",32],["2026-03-10","12:30","13:00",27],["2026-03-10","13:00","13:15",20],["2026-03-11","08:00","10:00",27],["2026-03-11","10:00","12:00",9],["2026-03-11","12:00","13:15",27],["2026-03-11","13:15","14:00",5],["2026-03-11","14:00","15:30",34],["2026-03-11","15:30","16:00",8],["2026-03-12","08:00","12:00",20],["2026-03-12","13:15","14:00",5],["2026-03-12","14:00","16:00",18],["2026-03-13","07:00","15:00",17],["2026-03-16","08:00","13:15",20],["2026-03-16","13:15","14:00",5],["2026-03-16","14:00","15:00",20],["2026-03-16","15:00","16:00",27],["2026-03-17","08:00","10:00",27],["2026-03-17","10:00","12:00",9],["2026-03-17","12:00","13:15",27],["2026-03-17","13:15","14:00",5],["2026-03-17","14:00","16:00",9],["2026-03-18","08:00","10:00",27],["2026-03-18","10:00","12:00",36],["2026-03-18","12:00","13:15",20],["2026-03-18","13:15","14:00",5],["2026-03-18","14:00","16:00",41],["2026-03-20","07:00","09:00",20],["2026-03-20","09:00","11:00",18],["2026-03-20","11:00","13:15",20],["2026-03-20","13:15","14:00",5],["2026-03-20","14:00","15:00",20],["2026-03-23","08:00","13:15",20],["2026-03-23","13:15","14:00",5],["2026-03-23","14:00","14:45",20],["2026-03-23","14:45","15:15",38],["2026-03-23","15:15","16:00",19],["2026-03-24","08:00","10:00",9],["2026-03-24","10:00","12:00",27],["2026-03-24","12:00","13:15",36],["2026-03-24","13:15","14:00",5],["2026-03-24","14:00","16:00",9],["2026-03-25","08:00","10:00",27],["2026-03-25","10:00","12:00",9],["2026-03-25","12:00","13:15",20],["2026-03-25","13:15","14:00",5],["2026-03-25","14:00","15:15",20],["2026-03-25","15:15","16:00",27],["2026-03-26","08:00","13:15",20],["2026-03-26","13:15","14:00",5],["2026-03-26","14:00","14:15",9],["2026-03-26","14:15","15:15",20],["2026-03-26","15:15","16:00",27],["2026-03-27","07:00","09:00",39],["2026-03-27","09:00","11:15",36],["2026-03-27","11:15","13:15",20],["2026-03-27","13:15","14:00",5],["2026-03-27","14:00","15:00",18],["2026-03-30","08:00","13:15",20],["2026-03-30","13:15","14:00",5],["2026-03-30","14:00","16:00",20],["2026-03-31","08:00","10:00",18],["2026-03-31","10:00","12:00",39],["2026-03-31","12:00","13:15",41],["2026-03-31","13:15","14:00",5],["2026-03-31","14:00","16:00",41],["2026-04-01","08:00","13:15",20],["2026-04-01","14:00","16:00",20],["2026-04-06","06:00","10:00",21],["2026-04-07","08:00","10:00",9],["2026-04-07","10:00","11:15",37],["2026-04-07","11:15","12:00",38],["2026-04-07","12:00","13:15",27],["2026-04-07","14:00","16:00",18],["2026-04-08","08:00","10:00",36],["2026-04-08","10:00","12:00",9],["2026-04-08","12:00","13:15",27],["2026-04-08","14:00","16:00",41],["2026-04-09","08:00","12:00",20],["2026-04-09","12:00","13:15",27],["2026-04-09","14:00","16:00",36],["2026-04-10","07:00","09:00",9],["2026-04-10","09:00","11:00",27],["2026-04-10","11:00","13:15",9],["2026-04-10","14:00","15:00",27],["2026-04-13","08:00","13:15",20],["2026-04-13","14:00","15:15",20],["2026-04-13","15:15","16:00",31],["2026-04-14","08:00","10:00",18],["2026-04-14","10:00","12:00",27],["2026-04-14","12:00","13:15",28],["2026-04-14","14:00","16:00",9],["2026-04-15","08:00","10:00",26],["2026-04-15","10:00","12:00",27],["2026-04-15","12:00","13:15",41],["2026-04-15","14:00","16:00",39],["2026-04-16","08:00","10:00",27],["2026-04-16","10:00","12:00",9],["2026-04-16","12:00","13:15",36],["2026-04-16","14:00","16:00",27],["2026-04-17","07:00","09:00",20],["2026-04-17","09:00","11:00",29],["2026-04-17","11:00","13:00",11],["2026-04-17","14:00","14:30",29],["2026-04-17","14:30","15:00",18],["2026-04-20","08:00","10:00",13],["2026-04-20","10:00","12:00",28],["2026-04-20","12:00","13:15",20],["2026-04-20","14:00","16:00",9],["2026-04-21","08:00","10:00",18],["2026-04-21","10:00","11:15",20],["2026-04-21","11:15","12:00",28],["2026-04-21","12:00","13:15",27],["2026-04-22","08:00","10:00",27],["2026-04-22","10:00","12:00",41],["2026-04-22","12:00","13:15",27],["2026-04-22","14:00","16:00",18],["2026-04-23","08:00","11:00",20],["2026-04-23","11:00","13:15",22],["2026-04-23","14:00","16:00",27],["2026-04-24","07:00","11:00",20],["2026-04-24","11:00","13:15",27],["2026-04-24","14:00","15:00",18],["2026-04-28","08:00","10:00",27],["2026-04-28","10:00","12:00",31],["2026-04-28","12:00","13:15",27],["2026-04-28","14:00","16:00",9],["2026-04-29","08:00","10:00",41],["2026-04-29","10:00","12:00",39],["2026-04-29","12:00","13:15",36],["2026-04-29","14:00","15:30",20],["2026-04-29","15:30","16:00",27],["2026-04-30","08:00","10:00",18],["2026-04-30","10:00","12:00",27],["2026-04-30","12:00","13:15",31],["2026-04-30","14:00","16:00",9],["2026-05-04","08:00","10:00",18],["2026-05-04","10:00","12:15",20],["2026-05-04","12:15","13:15",20],["2026-05-04","14:00","16:00",20],["2026-05-05","08:00","10:00",26],["2026-05-05","10:00","12:00",27],["2026-05-05","12:00","13:15",18],["2026-05-05","14:00","16:00",9],["2026-05-06","08:00","10:00",18],["2026-05-06","10:00","12:00",9],["2026-05-06","12:00","13:15",29],["2026-05-06","14:00","16:00",36],["2026-05-25","08:00","13:15",20],["2026-05-25","14:00","16:00",20],["2026-05-26","08:00","10:00",9],["2026-05-26","10:00","12:00",27],["2026-05-26","12:00","13:15",36],["2026-05-26","14:00","16:00",18],["2026-05-27","08:00","10:00",9],["2026-05-27","10:00","12:00",27],["2026-05-27","12:00","13:15",20],["2026-05-27","14:00","16:00",41],["2026-05-28","08:00","10:00",27],["2026-05-28","10:00","12:00",9],["2026-05-28","12:00","13:15",41],["2026-05-28","14:00","16:00",27],["2026-05-29","07:00","09:00",20],["2026-05-29","09:00","11:00",39],["2026-05-29","11:00","13:15",20],["2026-05-29","14:00","15:00",27],["2026-06-01","08:00","10:15",6],["2026-06-01","10:15","11:00",30],["2026-06-01","11:00","13:15",6],["2026-06-01","14:00","16:00",9],["2026-06-02","08:00","10:00",41],["2026-06-02","10:00","12:00",18],["2026-06-02","12:00","13:15",27],["2026-06-02","14:00","16:00",9],["2026-06-03","08:00","10:00",9],["2026-06-03","10:00","11:00",38],["2026-06-03","11:00","12:00",2],["2026-06-03","12:00","13:15",27],["2026-06-03","14:00","16:00",36],["2026-06-04","08:00","13:15",6],["2026-06-04","14:00","15:00",2],["2026-06-04","15:00","16:00",27],["2026-06-05","07:00","09:00",9],["2026-06-05","09:00","11:00",27],["2026-06-05","11:00","11:30",38],["2026-06-08","08:00","13:15",6],["2026-06-08","14:00","14:45",6],["2026-06-08","14:45","16:00",28],["2026-06-09","08:00","10:00",27],["2026-06-09","10:00","12:00",18],["2026-06-09","12:00","13:15",27],["2026-06-09","14:00","16:00",9],["2026-06-10","08:00","10:00",27],["2026-06-10","10:00","12:00",9],["2026-06-10","12:00","13:15",27],["2026-06-10","14:00","16:00",9],["2026-06-11","08:00","09:00",25],["2026-06-11","09:00","10:00",6],["2026-06-11","10:00","12:00",2],["2026-06-12","07:00","09:00",27],["2026-06-12","09:00","11:00",9],["2026-06-15","08:00","13:15",6],["2026-06-15","14:00","15:15",28],["2026-06-15","15:15","16:00",31],["2026-06-16","08:00","10:00",9],["2026-06-16","10:00","12:00",27],["2026-06-16","12:00","13:15",9],["2026-06-16","14:00","16:00",18],["2026-06-17","08:00","10:00",9],["2026-06-17","10:00","12:00",27],["2026-06-17","12:00","13:15",9],["2026-06-17","14:00","16:00",11],["2026-06-18","08:00","10:00",2],["2026-06-18","10:00","12:00",27],["2026-06-18","12:00","13:15",9],["2026-06-18","14:00","16:00",41],["2026-06-19","07:00","11:00",6],["2026-06-19","11:00","13:15",27],["2026-06-19","14:00","15:00",31],["2026-06-22","08:00","13:15",6],["2026-06-22","14:00","15:00",2],["2026-06-22","15:00","15:15",38],["2026-06-22","15:15","16:00",4],["2026-06-23","08:00","10:00",18],["2026-06-23","10:00","11:30",31],["2026-06-23","11:30","12:00",9],["2026-06-23","12:00","13:15",27],["2026-06-23","14:00","14:30",27],["2026-06-23","14:30","15:15",39],["2026-06-23","15:15","16:00",36],["2026-06-25","08:00","08:30",6],["2026-06-25","08:30","09:30",2],["2026-06-25","09:30","12:00",6],["2026-06-25","12:00","13:15",36],["2026-06-25","14:00","16:00",39],["2026-06-26","07:00","09:00",27],["2026-06-26","09:00","11:00",18],["2026-06-26","11:00","12:00",6],["2026-06-26","12:00","12:30",2],["2026-06-26","12:30","12:45",6],["2026-06-26","12:45","13:15",2],["2026-06-26","14:00","15:00",2],["2026-06-29","08:00","10:00",2],["2026-06-29","10:00","13:15",6],["2026-06-29","14:00","14:15",2],["2026-06-29","14:15","16:00",6],["2026-06-30","08:00","10:00",27],["2026-06-30","10:00","12:00",9],["2026-06-30","12:00","13:00",27],["2026-06-30","13:00","13:15",29],["2026-06-30","14:00","16:00",18],["2026-07-01","08:00","10:00",9],["2026-07-01","10:00","12:00",27],["2026-07-01","12:00","13:15",2],["2026-07-01","14:00","16:00",41],["2026-07-02","08:00","10:00",27],["2026-07-02","10:00","12:00",6],["2026-07-02","12:00","13:15",39],["2026-07-02","14:00","16:00",11],["2026-07-03","07:00","09:00",27],["2026-07-03","09:00","11:00",36],["2026-07-03","11:00","13:15",9],["2026-07-03","14:00","15:00",39],["2026-07-06","08:00","12:15",6],["2026-07-06","12:15","13:15",31],["2026-07-06","14:00","15:00",2],["2026-07-06","15:00","16:00",12],["2026-07-07","08:00","10:00",43],["2026-07-07","10:00","12:00",18],["2026-07-07","12:00","13:15",27],["2026-07-07","14:00","16:00",27],["2026-07-08","08:00","10:00",9],["2026-07-08","10:00","12:00",27],["2026-07-08","12:00","13:15",9],["2026-07-08","14:00","16:00",39],["2026-07-09","08:00","10:00",36],["2026-07-09","10:00","11:30",2],["2026-07-09","11:30","13:15",6],["2026-07-09","14:00","14:15",2],["2026-07-09","14:15","15:30",6],["2026-07-09","15:30","16:00",30],["2026-07-10","07:00","09:00",9],["2026-07-10","09:00","09:30",36],["2026-07-10","09:30","10:30",11],["2026-07-10","10:30","11:00",36],["2026-07-10","11:00","13:15",41],["2026-07-10","14:00","15:00",18],["2026-07-13","08:00","13:15",6],["2026-07-13","14:00","15:00",9],["2026-07-13","15:00","16:00",13],["2026-07-14","08:00","10:00",15],["2026-07-14","10:00","12:00",38],["2026-07-14","12:00","13:15",41],["2026-07-14","14:00","14:45",27],["2026-07-14","14:45","15:30",29],["2026-07-14","15:30","16:00",28],["2026-07-15","08:00","10:00",27],["2026-07-15","10:00","12:00",9],["2026-07-15","12:00","13:15",27],["2026-07-15","14:00","16:00",9],["2026-07-16","08:00","12:00",6],["2026-07-16","12:00","13:15",39],["2026-07-16","14:00","15:00",2],["2026-07-16","15:00","16:00",14],["2026-07-17","07:00","11:00",6],["2026-07-17","11:00","13:15",2],["2026-07-20","08:00","13:15",6],["2026-07-20","14:00","14:30",6],["2026-07-20","14:30","15:30",2],["2026-07-20","15:30","16:00",6],["2026-07-21","08:00","09:00",7],["2026-07-21","09:00","09:30",29],["2026-07-21","09:30","11:30",27],["2026-07-21","11:30","13:15",18],["2026-07-21","14:00","15:00",45],["2026-07-21","15:00","16:00",44],["2026-07-22","08:00","10:00",9],["2026-07-22","10:00","12:00",31],["2026-07-22","12:00","13:15",2],["2026-07-22","14:00","16:00",39],["2026-07-23","08:00","12:15",6],["2026-07-23","12:15","13:05",31],["2026-07-23","14:00","15:35",36],["2026-07-23","15:35","16:00",11],["2026-07-24","07:00","09:00",18],["2026-07-24","09:00","11:00",33],["2026-07-24","11:00","11:30",6],["2026-07-24","11:30","13:15",2],["2026-07-24","14:00","15:00",35],["2026-07-27","08:00","13:15",6],["2026-07-27","14:00","14:45",9],["2026-07-27","14:45","15:00",28],["2026-07-27","15:00","16:00",3],["2026-07-28","08:00","09:25",11],["2026-07-28","09:25","11:10",43],["2026-07-28","11:10","12:00",28],["2026-07-28","12:00","13:15",41],["2026-07-28","14:00","16:00",41],["2026-07-29","08:00","10:00",41],["2026-07-29","10:00","12:00",9],["2026-07-29","12:00","13:15",30],["2026-07-29","14:00","15:00",27],["2026-07-29","15:00","15:30",29],["2026-07-29","15:30","16:00",27],["2026-07-30","08:00","10:00",41],["2026-07-30","10:00","12:00",33],["2026-07-30","12:00","13:15",36],["2026-07-30","14:00","16:00",41],["2026-07-31","07:00","09:00",18],["2026-07-31","09:00","11:00",9],["2026-07-31","11:00","13:15",41],["2026-07-31","14:00","15:00",27]]};
+function plainKey(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim(); }
+function applyExcelImport(st){
+  if(!st.importsApplied) st.importsApplied = [];
+  if(st.importsApplied.includes(EXCEL_IMPORT_ID)) return st;
+  const idByName = EXCEL_IMPORT.names.map(name=>{
+    let t = st.tasks.find(x=>plainKey(x.name)===plainKey(name));
+    if(!t){
+      t = { id: makeId(), name, color: isNonWorkTaskName(name) ? '#94a0b3' : PALETTE[st.tasks.length % PALETTE.length], isBreak: isNonWorkTaskName(name) };
+      st.tasks.push(t);
+    }
+    return t.id;
+  });
+  const seen = new Set(st.entries.map(e=>e.date+'|'+e.start+'|'+e.end+'|'+e.taskId));
+  EXCEL_IMPORT.e.forEach(([date,start,end,ti])=>{
+    const taskId = idByName[ti];
+    const k = date+'|'+start+'|'+end+'|'+taskId;
+    if(seen.has(k)) return;
+    seen.add(k);
+    st.entries.push({ id: makeId(), date, start, end, taskId });
+  });
+  if(!st.holidays) st.holidays = {};
+  if(!st.holidays['2026-04-06']) st.holidays['2026-04-06'] = { name:'Festivo Chamorro', source:'manual' };
+  st.importsApplied.push(EXCEL_IMPORT_ID);
+  return st;
+}
+
+/* ============ CATEGORIES ============ */
+const DEFAULT_CATEGORIES = [
+  ['Salidas y expediciones', ['Exportación','Destinos','Expediciones','Carga Camiones','Cross-Dock','Destinos devoluciones','Expediciones devoluciones']],
+  ['Inducción', ['Inducir','Entrada Manual','Entrada Manual Facturación','Restos facturación']],
+  ['Devoluciones', ['Inducir devoluciones','Estirado devoluciones','Entrada Manual devoluciones','Estirado Devo Estructura','Ubicar Devoluciones','Cerradoras devoluciones','Descarga estirado']],
+  ['Colonias', ['Reparto colonias','RFID colonias','Encajado Colonias','Ubicar Colonias']],
+  ['RFID y control', ['RFID','RFID perfumería','Control y Acondicionamiento','Pistolear','Grabar picos','Bajar faltas']],
+  ['Almacén y estructura', ['Recoger almacén','Refuerzo estructura','Montar carrusel','Remontar ubicaciones','Ubicar Stock-Shop','Cajas vacías','Horno y Flejafora','Robot','Cerradoras','Salida manual silo','Reoperaciones Internas']],
+  ['Jornada (no cuenta)', ['Entrada','Desplazamiento','Descanso','Comida','Salida']],
+  ['Otros', ['Formación','Inauguraciones','Horas flexibles','Exceso jornada','Festivo Chamorro','Reconocimiento']]
+];
+function seedCategories(st){
+  if(!st.categories) st.categories = [];
+  if(st.categoriesSeeded) return st;
+  DEFAULT_CATEGORIES.forEach(([name, taskNames])=>{
+    let cat = st.categories.find(c=>plainKey(c.name)===plainKey(name));
+    if(!cat){ cat = { id: makeId(), name }; st.categories.push(cat); }
+    taskNames.forEach(tn=>{
+      const t = st.tasks.find(x=>plainKey(x.name)===plainKey(tn));
+      if(t && !t.categoryId) t.categoryId = cat.id;
+    });
+  });
+  st.categoriesSeeded = true;
+  return st;
+}
+function categoryGroups(includeEmpty){
+  const cats = state.categories || [];
+  const byCat = {};
+  sortedTasks().forEach(t=>{
+    const key = (t.categoryId && cats.some(c=>c.id===t.categoryId)) ? t.categoryId : '';
+    (byCat[key] = byCat[key] || []).push(t);
+  });
+  const groups = cats.map(c=>({ cat:c, tasks: byCat[c.id]||[] }));
+  groups.push({ cat:null, tasks: byCat['']||[] });
+  return groups.filter(g=> includeEmpty ? (g.cat || g.tasks.length) : g.tasks.length);
+}
+function categoryOptionsHtml(selectedId){
+  return `<option value="" ${!selectedId?'selected':''}>Sin categoría</option>` +
+    (state.categories||[]).map(c=>`<option value="${c.id}" ${c.id===selectedId?'selected':''}>${c.name}</option>`).join('') +
+    `<option value="__new__">＋ Nueva categoría…</option>`;
+}
+
 function buildDefaultState(){
   const tasks = DEFAULT_TASKS.map((name,i)=>({
     id: makeId(), name,
     color: isNonWorkTaskName(name) ? '#94a0b3' : PALETTE[i % PALETTE.length],
     isBreak: isNonWorkTaskName(name)
   }));
-  return seedOfficialHolidays(ensureNonWorkTasks({ tasks, entries: [], activeSession: null, settings: { dailyStandardHours: 7.25, breakMinutes: 45 }, extraUsages: [], holidays: {}, holidaysSeeded: [] }));
+  return seedPermits(seedCategories(applyExcelImport(seedOfficialHolidays(ensureNonWorkTasks({ tasks, entries: [], activeSession: null, settings: { dailyStandardHours: 7.25, breakMinutes: 45 }, extraUsages: [], holidays: {}, holidaysSeeded: [], categories: [] })))));
 }
 
 let state = null;
@@ -553,6 +651,9 @@ async function loadState(){
         delete state.dayAdjustments;
       }
       ensureNonWorkTasks(state);
+      applyExcelImport(state);
+      seedCategories(state);
+      seedPermits(state);
       await silentPersist();
     }catch(e){
       console.error('Datos guardados corruptos', e);
@@ -659,6 +760,9 @@ function monthLabel(key){
   const dt = new Date(y, m-1, 1);
   const s = dt.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
   return s.charAt(0).toUpperCase()+s.slice(1);
+}
+function rawTotalHours(entriesList){
+  return entriesList.reduce((s,e)=>s+durationHours(e.start,e.end),0);
 }
 function computeTaskStats(entriesList){
   const workEntries = entriesList.filter(e=>{ const t=getTask(e.taskId); return t && !t.isBreak; });
@@ -796,9 +900,10 @@ function render(){
         </div>
       </div>
       <div class="kpi-strip">
-        <div class="kpi"><div class="lbl">Hoy</div><div class="val">${fmtHM(todayStats.totalHours)}</div></div>
-        <div class="kpi"><div class="lbl">Este mes</div><div class="val">${fmtHoursDec(monthStats.totalHours)}h</div></div>
-        <div class="kpi"><div class="lbl">Total histórico</div><div class="val">${fmtHoursDec(allStats.totalHours)}h</div></div>
+        <div class="kpi"><div class="lbl">Hoy</div><div class="val">${fmtHM(rawTotalHours(todayEntries))}</div></div>
+        <div class="kpi"><div class="lbl">Este mes</div><div class="val">${fmtHoursDec(rawTotalHours(monthEntries))}h</div></div>
+        ${annualKpiHtml()}
+        <div class="kpi"><div class="lbl">Total histórico</div><div class="val">${fmtHoursDec(rawTotalHours(state.entries))}h</div></div>
       </div>
     </div>
     <div class="content" id="contentArea"></div>
@@ -808,11 +913,13 @@ function render(){
       ${tabBtn('historial','🗂','Historial')}
       ${tabBtn('stats','📊','Estadísticas')}
       ${tabBtn('extras','⏱','Extras')}
+      ${tabBtn('permisos','🌴','Permisos')}
       ${tabBtn('informes','🖨','Informes')}
       ${tabBtn('tareas','🏷','Tareas')}
     </div>
   `;
   document.getElementById('fabBtn')?.addEventListener('click', ()=>openEntrySheet());
+  document.getElementById('annualKpi')?.addEventListener('click', openAnnualSheet);
   document.querySelectorAll('.tab-btn').forEach(b=>{
     b.addEventListener('click', ()=>{ activeTab=b.dataset.tab; render(); });
   });
@@ -832,10 +939,378 @@ function renderContent(){
   else if(activeTab==='historial') c.innerHTML = renderHistorial();
   else if(activeTab==='stats') c.innerHTML = renderStats();
   else if(activeTab==='extras') c.innerHTML = renderExtras();
+  else if(activeTab==='permisos') c.innerHTML = renderPermisos();
   else if(activeTab==='informes') c.innerHTML = renderInformes();
   else if(activeTab==='tareas') c.innerHTML = renderTareas();
   attachContentHandlers();
+  if(activeTab==='permisos') attachPermitHandlers();
+  document.getElementById('annualEditBtn')?.addEventListener('click', openAnnualSheet);
   if(activeTab==='hoy' && state.activeSession) startLiveElapsedTicker();
+}
+
+/* ============ HORAS ANUALES ============ */
+// state.settings.annualHours: { '2027': 1640 }  (objetivo manual de horas por año)
+function annualTargetFor(year){
+  const m = (state.settings && state.settings.annualHours) || {};
+  const v = m[String(year)];
+  return typeof v==='number' ? v : null;
+}
+function workedHoursInYear(year){
+  const dates = new Set(state.entries.filter(e=>e.date.slice(0,4)===String(year)).map(e=>e.date));
+  if(state.activeSession && todayStr().slice(0,4)===String(year)) dates.add(todayStr());
+  let sum = 0;
+  dates.forEach(d=>{ sum += computeJornadaHours(d); });
+  return sum;
+}
+function annualKpiHtml(){
+  const year = todayStr().slice(0,4);
+  const target = annualTargetFor(year);
+  const inner = target===null
+    ? `<div class="lbl">Horas ${year}</div><div class="val" style="font-size:13px;line-height:22px;">Fijar</div>`
+    : (()=>{ const rem = target - workedHoursInYear(year);
+        return `<div class="lbl">Quedan ${year}</div><div class="val" ${rem<0?'style="color:#7fd1a0;"':''}>${rem<0?'+':''}${fmtHoursDec(Math.abs(rem))}h</div>`; })();
+  return `<div class="kpi" id="annualKpi" style="cursor:pointer;" role="button" tabindex="0" aria-label="Horas anuales">${inner}</div>`;
+}
+function annualCardHtml(){
+  const year = todayStr().slice(0,4);
+  const target = annualTargetFor(year);
+  if(target===null){
+    return `<div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <span style="font-size:12.5px;color:var(--muted);">Horas de trabajo del año ${year}</span>
+      <button type="button" class="link-btn" id="annualEditBtn">Fijar horas</button></div>`;
+  }
+  const worked = workedHoursInYear(year);
+  const remaining = target - worked;
+  const pct = target>0 ? Math.max(0, Math.min(100, worked/target*100)) : 0;
+  return `<div class="card" style="margin-bottom:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Horas del año ${year}</span>
+      <button type="button" class="link-btn" id="annualEditBtn">Editar</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;">
+      <span style="font-size:12px;color:var(--muted);">${remaining>=0?'Te quedan por trabajar':'Has superado el total en'}</span>
+      <strong style="font-family:'IBM Plex Mono',monospace;font-size:20px;color:${remaining>=0?'var(--ink)':'var(--green)'};">${fmtHM(Math.abs(remaining))}</strong>
+    </div>
+    <div style="height:6px;background:var(--line);border-radius:3px;margin:10px 0 8px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:var(--accent);"></div></div>
+    <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);">
+      <span>Trabajadas ${fmtHM(worked)}</span><span>Total ${fmtHM(target)}</span>
+    </div>
+  </div>`;
+}
+function openAnnualSheet(){
+  const year = todayStr().slice(0,4);
+  const target = annualTargetFor(year) || 0;
+  const h = Math.floor(target+1e-9), m = Math.round((target-h)*60);
+  const overlay = document.getElementById('sheetOverlay');
+  const content = document.getElementById('sheetContent');
+  content.innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>Horas de trabajo del año ${year}</h3>
+    <div class="form-field"><label class="field-label">Total de horas que tienes que trabajar</label>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <input type="number" id="annualH" min="0" step="1" value="${h}" style="width:110px;"><span>h</span>
+        <input type="number" id="annualM" min="0" max="59" step="1" value="${m}" style="width:80px;"><span>min</span>
+      </div></div>
+    <div class="section-note" style="margin-bottom:14px;">Se van descontando cada día con tu jornada trabajada (ya sin la pausa de comida), contando todos los registros de este año.</div>
+    <div class="sheet-actions">
+      <button class="btn-secondary" id="annualCancel">Cancelar</button>
+      <button class="btn-primary" id="annualSave">Guardar</button>
+    </div>`;
+  document.getElementById('annualCancel').addEventListener('click', closeSheet);
+  document.getElementById('annualSave').addEventListener('click', ()=>{
+    const hh = Math.max(0, parseInt(document.getElementById('annualH').value,10)||0);
+    const mm = Math.max(0, Math.min(59, parseInt(document.getElementById('annualM').value,10)||0));
+    if(!state.settings.annualHours) state.settings.annualHours = {};
+    state.settings.annualHours[year] = hh + mm/60;
+    scheduleSave(); closeSheet(); render(); showToast('Horas anuales guardadas');
+  });
+  overlay.classList.add('open');
+}
+
+/* ============ PERMISOS ============ */
+// state.permitTypes: [{id,name,totalDays}]  state.permitUsages: [{id,typeId,date,days,hours,note}]
+// Un día de permiso equivale siempre a 8 horas.
+function permitDayHours(){ return 8; }
+function seedPermits(st){
+  if(!st.permitTypes) st.permitTypes = [];
+  if(!st.permitUsages) st.permitUsages = [];
+  if(!st.permitsSeeded){
+    ['Vacaciones','Asuntos propios'].forEach(name=>{
+      if(!st.permitTypes.some(t=>plainKey(t.name)===plainKey(name))) st.permitTypes.push({ id: makeId(), name, totalDays: 0 });
+    });
+    st.permitsSeeded = true;
+  }
+  return st;
+}
+function permitUsageDays(u){
+  const std = permitDayHours();
+  return (u.days||0) + (u.hours||0)/std;
+}
+function permitUsedDays(typeId){
+  return state.permitUsages.filter(u=>u.typeId===typeId).reduce((s,u)=>s+permitUsageDays(u),0);
+}
+// 3.3103 días -> "3 d 2h 15m"
+function fmtPermitDays(days){
+  const std = permitDayHours();
+  const sign = days < -1e-9 ? '-' : '';
+  let totalH = Math.round(Math.abs(days)*std*60)/60; // redondeo al minuto
+  let d = Math.floor(totalH/std + 1e-9);
+  let h = totalH - d*std;
+  if(h < 1/120) h = 0;
+  const parts = [];
+  if(d>0 || h===0) parts.push(d+' d');
+  if(h>0) parts.push(fmtHM(h));
+  return sign + parts.join(' ');
+}
+function fmtUsageAmount(u){
+  const parts = [];
+  if(u.days>0) parts.push(fmtHoursDec(u.days)+' d');
+  if(u.hours>0) parts.push(fmtHM(u.hours));
+  return parts.join(' + ') || '0';
+}
+function renderPermisos(){
+  const std = permitDayHours();
+  const cards = state.permitTypes.map(t=>{
+    const used = permitUsedDays(t.id);
+    const remaining = t.totalDays - used;
+    const pct = t.totalDays>0 ? Math.max(0, Math.min(100, used/t.totalDays*100)) : 0;
+    const chrono = state.permitUsages.filter(u=>u.typeId===t.id).sort((a,b)=>a.date.localeCompare(b.date));
+    const balAfter = {}; let runBal = t.totalDays;
+    chrono.forEach(u=>{ runBal -= permitUsageDays(u); balAfter[u.id] = runBal; });
+    const usages = chrono.slice().reverse();
+    const list = usages.length===0
+      ? `<div class="section-note" style="margin:10px 0 0;">Aún no has marcado ningún día.</div>`
+      : `<div class="log-table" style="margin-top:12px;">${usages.map(u=>`
+          <div class="log-row" style="grid-template-columns:1fr 84px 26px;cursor:default;">
+            <div class="log-task"><span class="name">${shortDateLabel(u.date)}${u.note?' · '+u.note:''}<br><span style="color:var(--muted);font-size:10.5px;">quedan ${fmtPermitDays(balAfter[u.id])}</span></span></div>
+            <div class="log-dur">-${fmtUsageAmount(u)}</div>
+            <button class="icon-btn" data-permitdelusage="${u.id}" aria-label="Eliminar">✕</button>
+          </div>`).join('')}</div>`;
+    return `
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <div style="flex:1;font-family:'Sora',sans-serif;font-weight:700;font-size:15px;">${t.name}</div>
+          <button class="icon-btn" data-permitedit="${t.id}" aria-label="Editar">✎</button>
+          <button class="icon-btn" data-permitdeltype="${t.id}" aria-label="Eliminar tipo">✕</button>
+        </div>
+        ${t.note?`<div class="section-note" style="margin:-4px 0 10px;">${t.note}</div>`:''}
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span style="font-size:12px;color:var(--muted);">Te quedan</span>
+          <strong style="font-family:'IBM Plex Mono',monospace;font-size:20px;color:${remaining>=-1e-9?'var(--green)':'var(--red)'};">${fmtPermitDays(remaining)}</strong>
+        </div>
+        <div style="height:6px;background:var(--line);border-radius:3px;margin:10px 0 8px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:var(--accent);"></div></div>
+        <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);">
+          <span>Total ${fmtPermitDays(t.totalDays)}</span><span>Usado ${fmtPermitDays(used)}</span>
+        </div>
+        <div class="sheet-actions" style="margin-top:14px;">
+          <button class="btn-primary" data-permituse="${t.id}" data-mode="day">Marcar día</button>
+          <button class="btn-primary" data-permituse="${t.id}" data-mode="hours">Descontar horas</button>
+        </div>
+        ${list}
+      </div>`;
+  }).join('');
+  return `
+    <div class="section-head"><h2>Permisos <span class="num">${state.permitTypes.length}</span></h2></div>
+    <div class="section-note" style="margin-bottom:14px;">Indica cuántos días tienes de cada tipo de permiso y ve descontándolos marcando días completos o solo horas. Un día de permiso equivale a ${fmtHM(std)}.</div>
+    <button class="btn-primary" id="addPermitBtnTop" style="width:100%;margin-bottom:16px;">＋ Añadir tipo de permiso</button>
+    ${cards || '<div class="section-note">Aún no tienes ningún permiso. Pulsa el botón para añadir uno.</div>'}
+    <button class="btn-primary" id="addPermitBtn" style="width:100%;">＋ Añadir tipo de permiso</button>`;
+}
+function openPermitUseSheet(typeId, mode){
+  const t = state.permitTypes.find(x=>x.id===typeId); if(!t) return;
+  const overlay = document.getElementById('sheetOverlay');
+  const content = document.getElementById('sheetContent');
+  const remaining = t.totalDays - permitUsedDays(t.id);
+  const isDay = mode==='day';
+  content.innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>${isDay?'Marcar día de':'Descontar horas de'} ${t.name}</h3>
+    <div class="card" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:12.5px;color:var(--muted);">Te quedan</span>
+      <strong style="font-family:'IBM Plex Mono',monospace;">${fmtPermitDays(remaining)}</strong>
+    </div>
+    <div class="form-field"><label class="field-label">${isDay?'Día':'Día en que las usas'}</label>
+      <input type="date" id="permitDate" value="${todayStr()}"></div>
+    ${isDay ? `
+    <div class="form-field"><label class="field-label">Cuántos días</label>
+      <input type="number" id="permitDaysInput" step="1" min="1" value="1"></div>
+    <div class="section-note" style="margin-bottom:14px;">Si son varios, se anotan en días seguidos a partir de la fecha elegida (sin contar fines de semana ni festivos).</div>` : `
+    <div class="form-field"><label class="field-label">Tiempo a descontar</label>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <input type="number" id="permitH" min="0" max="24" step="1" value="1" style="width:90px;"><span>h</span>
+        <input type="number" id="permitM" min="0" max="59" step="1" value="0" style="width:90px;"><span>min</span>
+      </div></div>`}
+    <div class="form-field"><label class="field-label">Observación (opcional)</label>
+      <input type="text" id="permitNote" placeholder="Ej.: médico, viaje…"></div>
+    <div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:12.5px;color:var(--muted);">Después te quedarán</span>
+      <strong id="permitPreview" style="font-family:'IBM Plex Mono',monospace;"></strong>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-secondary" id="permitCancel">Cancelar</button>
+      <button class="btn-primary" id="permitSave">Guardar</button>
+    </div>`;
+  function updatePreview(){
+    let dd = 0;
+    if(isDay) dd = Math.max(1, parseInt(document.getElementById('permitDaysInput').value,10)||1);
+    else {
+      const h = Math.max(0, parseInt(document.getElementById('permitH').value,10)||0);
+      const m = Math.max(0, Math.min(59, parseInt(document.getElementById('permitM').value,10)||0));
+      dd = (h + m/60)/permitDayHours();
+    }
+    const after = remaining - dd;
+    const el = document.getElementById('permitPreview');
+    el.textContent = fmtPermitDays(after);
+    el.style.color = after < -1e-9 ? 'var(--red)' : 'var(--green)';
+  }
+  content.querySelectorAll('input[type=number]').forEach(i=>i.addEventListener('input', updatePreview));
+  updatePreview();
+  document.getElementById('permitCancel').addEventListener('click', closeSheet);
+  document.getElementById('permitSave').addEventListener('click', ()=>{
+    const date = document.getElementById('permitDate').value;
+    if(!date){ showToast('Elige un día'); return; }
+    const note = document.getElementById('permitNote').value.trim();
+    if(isDay){
+      const n = Math.max(1, Math.min(60, parseInt(document.getElementById('permitDaysInput').value,10)||1));
+      const d = new Date(date+'T12:00:00');
+      let added = 0;
+      while(added<n){
+        const wd = d.getDay();
+        const ds = d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+        if(n===1 || (wd!==0 && wd!==6 && !isHoliday(ds))){
+          state.permitUsages.push({ id: makeId(), typeId, date: ds, days: 1, hours: 0, note });
+          added++;
+        }
+        d.setDate(d.getDate()+1);
+      }
+    } else {
+      const h = Math.max(0, parseInt(document.getElementById('permitH').value,10)||0);
+      const m = Math.max(0, Math.min(59, parseInt(document.getElementById('permitM').value,10)||0));
+      const hours = h + m/60;
+      if(hours<=0){ showToast('Indica las horas a descontar'); return; }
+      state.permitUsages.push({ id: makeId(), typeId, date, days: 0, hours, note });
+    }
+    scheduleSave(); closeSheet(); renderContent(); showToast('Permiso anotado');
+  });
+  overlay.classList.add('open');
+}
+const PERMIT_SUGGESTIONS = ['Vacaciones','Asuntos propios','Permiso médico','Matrimonio','Fallecimiento familiar','Mudanza','Examen','Deber inexcusable','Lactancia','Otros'];
+function openTextSheet(title, label, value, placeholder, onSave){
+  const overlay = document.getElementById('sheetOverlay');
+  const content = document.getElementById('sheetContent');
+  const esc = v=>String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  content.innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>${title}</h3>
+    <div class="form-field"><label class="field-label">${label}</label>
+      <input type="text" id="textSheetInput" value="${esc(value)}" placeholder="${esc(placeholder)}"></div>
+    <div class="sheet-actions">
+      <button class="btn-secondary" id="textSheetCancel">Cancelar</button>
+      <button class="btn-primary" id="textSheetSave">Guardar</button>
+    </div>`;
+  const input = document.getElementById('textSheetInput');
+  const save = ()=>{ const v = input.value.trim(); if(!v){ showToast('Escribe un nombre'); return; } closeSheet(); onSave(v); };
+  document.getElementById('textSheetCancel').addEventListener('click', ()=>{ closeSheet(); renderContent(); });
+  document.getElementById('textSheetSave').addEventListener('click', save);
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') save(); });
+  overlay.classList.add('open');
+  setTimeout(()=>{ input.focus(); input.select(); }, 60);
+}
+function openCategoryPickSheet(catId){
+  const cat = (state.categories||[]).find(c=>c.id===catId); if(!cat) return;
+  const overlay = document.getElementById('sheetOverlay');
+  const content = document.getElementById('sheetContent');
+  const catName = id => { const c=(state.categories||[]).find(x=>x.id===id); return c?c.name:'Sin categoría'; };
+  content.innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>Tareas de "${cat.name}"</h3>
+    <div class="section-note" style="margin-bottom:12px;">Marca las tareas que quieres en esta categoría. Si marcas una que estaba en otra, se mueve aquí.</div>
+    <div style="max-height:50vh;overflow-y:auto;margin-bottom:14px;">
+      ${sortedTasks().map(t=>`
+        <label class="task-row" style="cursor:pointer;">
+          <input type="checkbox" data-pickchk="${t.id}" ${t.categoryId===catId?'checked':''} style="width:20px;height:20px;flex-shrink:0;">
+          <div class="tname">${t.name}</div>
+          ${t.categoryId && t.categoryId!==catId ? `<span class="break-badge">${catName(t.categoryId)}</span>` : ''}
+        </label>`).join('')}
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-secondary" id="pickCancel">Cancelar</button>
+      <button class="btn-primary" id="pickSave">Guardar</button>
+    </div>`;
+  document.getElementById('pickCancel').addEventListener('click', closeSheet);
+  document.getElementById('pickSave').addEventListener('click', ()=>{
+    content.querySelectorAll('[data-pickchk]').forEach(chk=>{
+      const t = getTask(chk.dataset.pickchk); if(!t) return;
+      if(chk.checked) t.categoryId = catId;
+      else if(t.categoryId===catId) t.categoryId = null;
+    });
+    scheduleSave(); closeSheet(); renderContent(); showToast('Categoría actualizada');
+  });
+  overlay.classList.add('open');
+}
+function openPermitEditSheet(typeId){
+  const t = typeId ? state.permitTypes.find(x=>x.id===typeId) : null;
+  if(typeId && !t) return;
+  const std = permitDayHours();
+  const total = t ? t.totalDays : 0;
+  let wholeDays = Math.floor(total + 1e-9);
+  let restH = Math.round((total - wholeDays)*std*60)/60;
+  const hh = Math.floor(restH+1e-9), mm = Math.round((restH-hh)*60);
+  const overlay = document.getElementById('sheetOverlay');
+  const content = document.getElementById('sheetContent');
+  const esc = v=>String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  content.innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>${t?'Editar permiso':'Añadir tipo de permiso'}</h3>
+    <div class="form-field"><label class="field-label">Nombre</label>
+      <input type="text" id="permitEditName" value="${esc(t&&t.name)}" placeholder="Escribe el nombre que quieras…"></div>
+    ${t?'':`<div class="month-scroller" style="margin-top:-6px;">${PERMIT_SUGGESTIONS.map(n=>`<button type="button" class="chip" data-permitsuggest="${n}">${n}</button>`).join('')}</div>`}
+    <div class="form-field"><label class="field-label">Total que tienes</label>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input type="number" id="permitEditTotal" step="1" min="0" value="${wholeDays}" style="width:80px;"><span>días</span>
+        <input type="number" id="permitEditH" step="1" min="0" max="24" value="${hh}" style="width:70px;"><span>h</span>
+        <input type="number" id="permitEditM" step="1" min="0" max="59" value="${mm}" style="width:70px;"><span>min</span>
+      </div></div>
+    <div class="form-field"><label class="field-label">Observación (opcional)</label>
+      <input type="text" id="permitEditNote" value="${esc(t&&t.note)}" placeholder="Ej.: válido hasta el 31 de marzo…"></div>
+    <div class="sheet-actions">
+      <button class="btn-secondary" id="permitEditCancel">Cancelar</button>
+      <button class="btn-primary" id="permitEditSave">Guardar</button>
+    </div>`;
+  content.querySelectorAll('[data-permitsuggest]').forEach(b=>b.addEventListener('click', ()=>{
+    document.getElementById('permitEditName').value = b.dataset.permitsuggest;
+  }));
+  document.getElementById('permitEditCancel').addEventListener('click', closeSheet);
+  document.getElementById('permitEditSave').addEventListener('click', ()=>{
+    const name = document.getElementById('permitEditName').value.trim();
+    if(!name){ showToast('Pon un nombre'); return; }
+    const d = Math.max(0, parseInt(document.getElementById('permitEditTotal').value,10)||0);
+    const h = Math.max(0, parseInt(document.getElementById('permitEditH').value,10)||0);
+    const m = Math.max(0, Math.min(59, parseInt(document.getElementById('permitEditM').value,10)||0));
+    const totalDays = d + (h + m/60)/std;
+    const note = document.getElementById('permitEditNote').value.trim();
+    if(t){ t.name = name; t.totalDays = totalDays; t.note = note; }
+    else state.permitTypes.push({ id: makeId(), name, totalDays, note });
+    scheduleSave(); closeSheet(); renderContent(); showToast(t?'Guardado':'Permiso creado');
+  });
+  overlay.classList.add('open');
+}
+function attachPermitHandlers(){
+  ['addPermitBtn','addPermitBtnTop'].forEach(id=>document.getElementById(id)?.addEventListener('click', ()=>openPermitEditSheet(null)));
+  document.querySelectorAll('[data-permituse]').forEach(b=>b.addEventListener('click', ()=>openPermitUseSheet(b.dataset.permituse, b.dataset.mode)));
+  document.querySelectorAll('[data-permitedit]').forEach(b=>b.addEventListener('click', ()=>openPermitEditSheet(b.dataset.permitedit)));
+  document.querySelectorAll('[data-permitdeltype]').forEach(b=>b.addEventListener('click', ()=>{
+    const t = state.permitTypes.find(x=>x.id===b.dataset.permitdeltype); if(!t) return;
+    const n = state.permitUsages.filter(u=>u.typeId===t.id).length;
+    if(!confirm(`¿Eliminar "${t.name}"?`+(n?` También se borrarán sus ${n} día(s)/hora(s) anotados.`:''))) return;
+    state.permitTypes = state.permitTypes.filter(x=>x.id!==t.id);
+    state.permitUsages = state.permitUsages.filter(u=>u.typeId!==t.id);
+    scheduleSave(); renderContent(); showToast('Permiso eliminado');
+  }));
+  document.querySelectorAll('[data-permitdelusage]').forEach(b=>b.addEventListener('click', ()=>{
+    state.permitUsages = state.permitUsages.filter(u=>u.id!==b.dataset.permitdelusage);
+    scheduleSave(); renderContent(); showToast('Anotación eliminada');
+  }));
 }
 
 /* ---- HOY ---- */
@@ -893,17 +1368,33 @@ function dayFestiveToggleHtml(dateStr){
     : `<button type="button" class="link-btn" id="toggleFestiveBtn" data-festdate="${dateStr}" style="margin:-8px 0 14px;">🎉 Marcar este día como festivo</button>`;
 }
 
-function groupedChipGridHtml(chipBuilderFn){
+let hoyEditTasks = false;
+function taskGroupingMode(){ return (state.settings && state.settings.taskGrouping) || 'letter'; }
+function letterGroups(){
   const groups = {};
   sortedTasks().forEach(t=>{
     const letter = stripAccents((t.name.trim()[0]||'#').toUpperCase());
-    if(!groups[letter]) groups[letter] = [];
-    groups[letter].push(t);
+    (groups[letter] = groups[letter] || []).push(t);
   });
-  return Object.keys(groups).map(letter=>`
+  return Object.keys(groups).map(l=>({ label:l, tasks:groups[l] }));
+}
+function groupingToggleHtml(){
+  const m = taskGroupingMode();
+  return `<div class="month-scroller" style="margin-bottom:10px;">
+    <button type="button" class="chip ${m==='letter'?'active':''}" data-grouping="letter">Por letra</button>
+    <button type="button" class="chip ${m==='category'?'active':''}" data-grouping="category">Por categoría</button>
+    ${activeTab==='hoy' ? `<button type="button" class="chip ${hoyEditTasks?'active':''}" id="toggleEditTasksBtn">${hoyEditTasks?'✓ Listo':'✕ Quitar tareas / categorías'}</button>` : ''}</div>`;
+}
+function groupedChipGridHtml(chipBuilderFn){
+  const groups = taskGroupingMode()==='category'
+    ? categoryGroups(false).map(g=>({ label: g.cat ? g.cat.name : 'Sin categoría', tasks: g.tasks, catId: g.cat ? g.cat.id : null }))
+    : letterGroups();
+  return groupingToggleHtml() + groups.map(g=>`
     <div class="letter-group">
-      <div class="letter-header">${letter}</div>
-      <div class="qa-grid">${groups[letter].map(chipBuilderFn).join('')}</div>
+      <div class="letter-header" style="display:flex;align-items:center;gap:8px;">${g.label}${(hoyEditTasks && g.catId) ? `<button type="button" data-catdel="${g.catId}" aria-label="Quitar categoría" style="margin-left:auto;border:none;background:var(--red);color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:3px 9px;cursor:pointer;text-transform:none;letter-spacing:0;">✕ Quitar categoría</button>` : ''}</div>
+      <div class="qa-grid">${g.tasks.map(t=> hoyEditTasks
+        ? (t.isBreak ? chipBuilderFn(t).replace('<button','<button disabled style="opacity:.5;"') : `<span class="chip-del-wrap" style="position:relative;display:inline-block;"><span style="pointer-events:none;opacity:.85;display:inline-block;">${chipBuilderFn(t)}</span><button type="button" class="chip-del-x" data-deltask="${t.id}" aria-label="Borrar ${t.name.replace(/"/g,'')}" style="position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:none;background:var(--red);color:#fff;font-size:12px;font-weight:700;cursor:pointer;line-height:22px;padding:0;">✕</button></span>`)
+        : chipBuilderFn(t)).join('')}</div>
     </div>`).join('');
 }
 
@@ -1775,21 +2266,23 @@ function taskRowHtml(t){
       <div class="dot" data-recolor="${t.id}" style="background:${t.color}"></div>
       <div class="tname">${t.name}</div>
       ${t.isBreak ? '<span class="break-badge">NO CUENTA</span>' : ''}
-      <button class="icon-btn" data-deltask="${t.id}">✕</button>
+      <select class="task-cat-select" data-taskcat="${t.id}" aria-label="Categoría">${categoryOptionsHtml(t.categoryId)}</select>
+      ${t.isBreak ? '' : `<button class="icon-btn" data-deltask="${t.id}" aria-label="Borrar tarea" style="color:var(--red);">✕</button>`}
     </div>`;
 }
 function renderTareas(){
-  const groups = {};
-  sortedTasks().forEach(t=>{
-    const letter = stripAccents((t.name.trim()[0]||'#').toUpperCase());
-    if(!groups[letter]) groups[letter] = [];
-    groups[letter].push(t);
-  });
-  const rows = Object.keys(groups).map(letter=>`
+  const letterMode = taskGroupingMode()==='letter';
+  const rows = letterMode ? letterGroups().map(g=>`
     <div class="letter-group">
-      <div class="letter-header">${letter}</div>
-      ${groups[letter].map(taskRowHtml).join('')}
-    </div>`).join('');
+      <div class="letter-header">${g.label}</div>
+      ${g.tasks.map(taskRowHtml).join('')}
+    </div>`).join('') : categoryGroups(true).map(g=>`
+    <div class="cat-head">
+      <div class="cat-name" ${g.cat?`data-catren="${g.cat.id}" style="cursor:pointer;"`:''}>${g.cat ? g.cat.name : 'Sin categoría'}</div>
+      <span class="cat-count">${g.tasks.length}</span>
+      ${g.cat ? `<button class="icon-btn" data-catpick="${g.cat.id}" aria-label="Elegir tareas" style="font-size:12px;font-weight:700;">＋ tareas</button><button class="icon-btn" data-catren="${g.cat.id}" aria-label="Renombrar categoría" style="font-size:12px;font-weight:700;">✎ Renombrar</button><button class="icon-btn" data-catdel="${g.cat.id}" aria-label="Quitar categoría" style="color:var(--red);font-size:12px;font-weight:700;">✕ Quitar</button>` : ''}
+    </div>
+    ${g.tasks.length ? g.tasks.map(taskRowHtml).join('') : '<div class="section-note" style="margin-bottom:8px;">Categoría vacía. Mueve tareas aquí desde su selector.</div>'}`).join('');
 
   const resetChips = periodTypeChipsHtml('reset', resetPeriodType);
   const resetPicker = periodPickerFieldHtml('reset', resetPeriodType, resetDayValue, resetMonthValue, resetYearValue);
@@ -1798,10 +2291,18 @@ function renderTareas(){
 
   return `
     <div class="section-head"><h2>Tus tareas <span class="num">${state.tasks.length}</span></h2></div>
+    ${groupingToggleHtml()}
     ${rows}
+    <div class="section-head"><h2>Añadir tarea</h2></div>
     <div class="add-task-form">
       <input type="text" id="newTaskName" placeholder="Nueva tarea…">
+      <select id="newTaskCat" aria-label="Categoría">${categoryOptionsHtml('')}</select>
       <button id="addTaskBtn">Añadir</button>
+    </div>
+    <div class="section-head"><h2>Nueva categoría</h2></div>
+    <div class="add-cat-form">
+      <input type="text" id="newCatName" placeholder="Nombre de la categoría…">
+      <button id="addCatBtn">Crear</button>
     </div>
     <div class="section-head"><h2>Restablecer datos</h2></div>
     <div class="section-note" style="margin-bottom:12px;">Borra los registros de un día, un mes, un año concreto — o todos. Para eliminar un único registro suelto, tócalo en "Hoy" o "Historial" y usa "Eliminar" ahí.</div>
@@ -1968,9 +2469,11 @@ function attachContentHandlers(){
     }
   });
 
+  document.getElementById('toggleEditTasksBtn')?.addEventListener('click', ()=>{ hoyEditTasks = !hoyEditTasks; renderContent(); });
   document.querySelectorAll('[data-deltask]').forEach(b=>{
     b.addEventListener('click', ()=>{
       const id = b.dataset.deltask;
+      if(state.activeSession && state.activeSession.taskId===id){ showToast('Esa tarea está en marcha ahora; páyala antes de borrarla'); return; }
       const inUse = state.entries.some(e=>e.taskId===id);
       if(inUse && !confirm('Esta tarea tiene registros asociados. ¿Eliminarla igualmente?')) return;
       state.tasks = state.tasks.filter(t=>t.id!==id);
@@ -1993,11 +2496,65 @@ function attachContentHandlers(){
     const input = document.getElementById('newTaskName');
     const name = input.value.trim();
     if(!name) return;
-    state.tasks.push({ id: makeId(), name, color: PALETTE[state.tasks.length % PALETTE.length], isBreak:false });
+    const catSel = document.getElementById('newTaskCat');
+    state.tasks.push({ id: makeId(), name, color: PALETTE[state.tasks.length % PALETTE.length], isBreak:false, categoryId: (catSel && catSel.value && catSel.value!=='__new__') ? catSel.value : null });
     scheduleSave();
     input.value='';
     renderContent();
     showToast('Tarea añadida');
+  });
+  document.querySelectorAll('[data-grouping]').forEach(b=>b.addEventListener('click', ()=>{
+    state.settings.taskGrouping = b.dataset.grouping;
+    scheduleSave(); renderContent();
+  }));
+  document.querySelectorAll('[data-taskcat]').forEach(sel=>{
+    sel.addEventListener('change', ()=>{
+      const t = getTask(sel.dataset.taskcat); if(!t) return;
+      if(sel.value==='__new__'){
+        openTextSheet('Nueva categoría','Nombre (puede ser el de una tarea, p. ej. Exportación)','','Nombre de la categoría', name=>{
+          if(!state.categories) state.categories = [];
+          let cat = state.categories.find(c=>plainKey(c.name)===plainKey(name));
+          if(!cat){
+            cat = { id: makeId(), name }; state.categories.push(cat);
+            const same = state.tasks.find(x=>plainKey(x.name)===plainKey(name));
+            if(same) same.categoryId = cat.id;
+          }
+          t.categoryId = cat.id;
+          scheduleSave(); renderContent(); showToast('Tarea movida a "'+cat.name+'"');
+        });
+        return;
+      }
+      t.categoryId = sel.value || null;
+      scheduleSave(); renderContent(); showToast('Tarea movida');
+    });
+  });
+  document.getElementById('addCatBtn')?.addEventListener('click', ()=>{
+    const input = document.getElementById('newCatName');
+    const name = input.value.trim(); if(!name) return;
+    if(!state.categories) state.categories = [];
+    if(state.categories.some(c=>plainKey(c.name)===plainKey(name))){ showToast('Esa categoría ya existe'); return; }
+    state.categories.push({ id: makeId(), name });
+    scheduleSave(); renderContent(); showToast('Categoría creada');
+  });
+  document.querySelectorAll('[data-catpick]').forEach(b=>b.addEventListener('click', ()=>openCategoryPickSheet(b.dataset.catpick)));
+  document.querySelectorAll('[data-catren]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const c = (state.categories||[]).find(x=>x.id===b.dataset.catren); if(!c) return;
+      openTextSheet('Renombrar categoría','Nuevo nombre', c.name, 'Nombre de la categoría', name=>{
+        if(state.categories.some(x=>x.id!==c.id && plainKey(x.name)===plainKey(name))){ showToast('Ya existe una categoría con ese nombre'); renderContent(); return; }
+        c.name = name; scheduleSave(); renderContent(); showToast('Categoría renombrada');
+      });
+    });
+  });
+  document.querySelectorAll('[data-catdel]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const c = (state.categories||[]).find(x=>x.id===b.dataset.catdel); if(!c) return;
+      const n = state.tasks.filter(t=>t.categoryId===c.id).length;
+      if(!confirm(`¿Eliminar la categoría "${c.name}"?`+(n?` Sus ${n} tarea(s) pasarán a "Sin categoría" (no se borran).`:''))) return;
+      state.tasks.forEach(t=>{ if(t.categoryId===c.id) t.categoryId = null; });
+      state.categories = state.categories.filter(x=>x.id!==c.id);
+      scheduleSave(); renderContent(); showToast('Categoría eliminada');
+    });
   });
   document.querySelectorAll('[data-resettype]').forEach(el=>{
     el.addEventListener('click', ()=>{ resetPeriodType = el.dataset.resettype; renderContent(); });
