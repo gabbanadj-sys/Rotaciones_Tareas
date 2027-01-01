@@ -2230,7 +2230,7 @@ function renderInformes(){
       <button class="btn-report-primary" id="printOnlyBtn">🖨 Imprimir</button>
       <button class="btn-report-secondary" id="savePdfBtn" style="flex:1;justify-content:center;">⬇️ Guardar PDF</button>
     </div>
-    <div class="section-note" style="margin:8px 2px 14px;">Ambas abren el cuadro de impresión de tu dispositivo: elige tu impresora para imprimir, o "Guardar como PDF" para descargarlo.</div>
+    <div class="section-note" style="margin:8px 2px 14px;">"Imprimir" abre el cuadro de impresión. "Guardar PDF" crea un archivo PDF y abre el menú para guardarlo en Archivos, enviarlo por WhatsApp o correo, etc.</div>
     <div class="report-actions">
       <button class="btn-report-secondary" id="shareReportBtn" style="flex:1;justify-content:center;">📤 Compartir resumen</button>
     </div>
@@ -2295,6 +2295,163 @@ function buildPermitText(){
   });
   return lines.join('\n');
 }
+/* ============ PDF (archivo real, sin depender de imprimir) ============ */
+function buildPdfBytes(doc){
+  const W=595.28, H=841.89, M=42, BOTTOM=56;
+  const cv = (typeof document!=='undefined') ? document.createElement('canvas') : null;
+  const ctx = cv && cv.getContext ? (()=>{ try{ return cv.getContext('2d'); }catch(e){ return null; } })() : null;
+  function clean(t){
+    return String(t==null?'':t).replace(/[\u2013\u2014\u2192\u2212]/g,'-').replace(/\u00a0/g,' ')
+      .replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u2026/g,'...')
+      .replace(/[^\x20-\x7e\u00a1-\u00ff]/g,'');
+  }
+  function tw(t,size,bold){
+    if(ctx){ ctx.font=(bold?'bold ':'')+size+'px Helvetica, Arial, sans-serif'; const w=ctx.measureText(t).width; if(w) return w; }
+    return t.length*size*(bold?0.56:0.52);
+  }
+  function fit(t,maxW,size,bold){
+    t = clean(t);
+    if(tw(t,size,bold)<=maxW) return t;
+    while(t.length>1 && tw(t+'...',size,bold)>maxW) t=t.slice(0,-1);
+    return t+'...';
+  }
+  function esc(t){ return t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'); }
+  const pages=[]; let cur=null, y=0;
+  function newPage(){ cur=[]; pages.push(cur); y=H-M; }
+  function txt(x,yy,t,size,bold,gray){
+    cur.push(`BT /${bold?'F2':'F1'} ${size} Tf ${gray!=null?gray+' g':'0 g'} ${x.toFixed(2)} ${yy.toFixed(2)} Td (${esc(t)}) Tj ET`);
+  }
+  function rect(x,yy,w,h,gray){ cur.push(`${gray} g ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f 0 g`); }
+  function hline(yy,x1,x2,wd,gray){ cur.push(`${gray} G ${wd} w ${x1.toFixed(2)} ${yy.toFixed(2)} m ${x2.toFixed(2)} ${yy.toFixed(2)} l S 0 G`); }
+  newPage();
+  // cabecera
+  txt(M,y-16,fit(doc.title,W-2*M,18,true),18,true); y-=22;
+  if(doc.subtitle){ txt(M,y-12,fit(doc.subtitle,W-2*M,10),10,false,0.4); y-=16; }
+  if(doc.meta){ txt(M,y-12,fit(doc.meta,W-2*M,9),9,false,0.5); y-=14; }
+  hline(y-4,M,W-M,1.5,0.06); y-=18;
+  const usable=W-2*M;
+  doc.blocks.forEach(b=>{
+    if(b.type==='h'){
+      if(y<BOTTOM+50) newPage();
+      y-=8; txt(M,y-12,fit(b.text,usable,12,true),12,true); y-=20;
+    } else if(b.type==='note'){
+      if(y<BOTTOM+20) newPage();
+      txt(M,y-10,fit(b.text,usable,9),9,false,0.4); y-=16;
+    } else if(b.type==='total'){
+      if(y<BOTTOM+24) newPage();
+      hline(y-2,M,W-M,0.8,0.3);
+      txt(M,y-15,clean(b.left),11,true);
+      const r=clean(b.right); txt(W-M-tw(r,11,true),y-15,r,11,true); y-=26;
+    } else if(b.type==='table'){
+      const total=b.cols.reduce((s,c)=>s+c.w,0), k=usable/total;
+      const cols=b.cols.map(c=>({...c,w:c.w*k}));
+      const RH=16;
+      const header=()=>{
+        rect(M,y-RH+3,usable,RH,0.92);
+        let x=M;
+        cols.forEach(c=>{ const t=fit(c.h,c.w-8,8.5,true); txt(c.align==='right'?x+c.w-4-tw(t,8.5,true):x+4,y-RH+8,t,8.5,true); x+=c.w; });
+        y-=RH;
+      };
+      if(y<BOTTOM+RH*3) newPage();
+      header();
+      b.rows.forEach(r=>{
+        if(y<BOTTOM+RH){ newPage(); header(); }
+        if(r.span!=null){
+          rect(M,y-RH+3,usable,RH,0.97);
+          txt(M+4,y-RH+8,fit(r.span,usable-8,9.5,true),9.5,true);
+        } else {
+          let x=M;
+          cols.forEach((c,i)=>{ const t=fit(r[i],c.w-8,9.5,false); txt(c.align==='right'?x+c.w-4-tw(t,9.5,false):x+4,y-RH+8,t,9.5,false); x+=c.w; });
+          hline(y-RH+3,M,W-M,0.3,0.85);
+        }
+        y-=RH;
+      });
+      y-=8;
+    }
+  });
+  // pie con numeración
+  const n=pages.length;
+  pages.forEach((p,i)=>{ cur=p; const t=`Rotaciones de Tareas  -  Pagina ${i+1} de ${n}`; txt(W/2-tw(t,8,false)/2,30,t,8,false,0.5); });
+  // ensamblar
+  const objs=[]; const add=s=>{ objs.push(s); return objs.length; };
+  const f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  const f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const pageIds=[]; const contentIds=[];
+  pages.forEach(p=>{ const c=p.join('\n'); contentIds.push(add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`)); pageIds.push(null); });
+  const pagesObjId = objs.length + pages.length + 1;
+  pages.forEach((p,i)=>{ pageIds[i]=add(`<< /Type /Page /Parent ${pagesObjId} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${contentIds[i]} 0 R >>`); });
+  const pagesId=add(`<< /Type /Pages /Kids [${pageIds.map(i=>i+' 0 R').join(' ')}] /Count ${pages.length} >>`);
+  const catalog=add(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+  let out='%PDF-1.4\n'; const offs=[];
+  objs.forEach((o,i)=>{ offs.push(out.length); out+=`${i+1} 0 obj\n${o}\nendobj\n`; });
+  const xref=out.length;
+  out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+  out+=`trailer\n<< /Size ${objs.length+1} /Root ${catalog} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  const bytes=new Uint8Array(out.length); for(let i=0;i<out.length;i++) bytes[i]=out.charCodeAt(i)&255;
+  return bytes;
+}
+async function deliverPdf(filename, title, doc){
+  let bytes;
+  try{ bytes = buildPdfBytes(doc); }catch(e){ console.error(e); showToast('No se pudo crear el PDF'); return; }
+  const blob = new Blob([bytes], {type:'application/pdf'});
+  try{
+    const file = new File([blob], filename, {type:'application/pdf'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({ files:[file], title });
+      return;
+    }
+  }catch(e){ if(e && e.name==='AbortError') return; }
+  try{
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 60000);
+    showToast('PDF listo: '+filename);
+  }catch(e){ showToast('No se pudo guardar el PDF'); }
+}
+function taskReportDoc(){
+  const entries = getReportEntries();
+  const stats = computeTaskStats(entries);
+  const dates = [...new Set(entries.map(e=>e.date))].sort();
+  const gen = new Date().toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+  const logRows = [];
+  dates.forEach(d=>{
+    const {wd, md} = dateLabel(d);
+    logRows.push({ span: wd.charAt(0).toUpperCase()+wd.slice(1)+', '+md });
+    entriesForDate(d).forEach(e=>{
+      const task = getTask(e.taskId); if(!task) return;
+      logRows.push([e.start+' - '+e.end, task.name, task.isBreak?'Descanso':'', task.isBreak?'-':fmtHM(durationHours(e.start,e.end))]);
+    });
+  });
+  return {
+    title:'Informe de Rotación de Tareas', subtitle:'Periodo: '+getReportPeriodLabel(), meta:`Generado el ${gen} - ${stats.count} registros`,
+    blocks:[
+      {type:'h', text:'Resumen por tarea'},
+      {type:'table', cols:[{h:'Tarea',w:240},{h:'Nº veces',w:70,align:'right'},{h:'Horas totales',w:90,align:'right'},{h:'% horas trabajadas',w:100,align:'right'}],
+       rows: stats.rows.length ? stats.rows.map(r=>[r.task.name, String(r.count), fmtHoursDec(r.hours)+' h', r.pct.toFixed(1).replace('.',',')+'%']) : [{span:'Sin datos'}]},
+      {type:'total', left:'Total horas trabajadas', right:fmtHoursDec(stats.totalHours)+' h'},
+      {type:'h', text:'Registro detallado'},
+      {type:'table', cols:[{h:'Horario',w:120},{h:'Tarea',w:230},{h:'',w:70},{h:'Duración',w:90,align:'right'}], rows: logRows.length?logRows:[{span:'Sin registros'}]}
+    ]
+  };
+}
+function permitReportDoc(){
+  const gen = new Date().toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+  const blocks = [
+    {type:'h', text:'Resumen'},
+    {type:'table', cols:[{h:'Permiso',w:220},{h:'Total',w:100,align:'right'},{h:'Usado',w:100,align:'right'},{h:'Quedan',w:100,align:'right'}],
+     rows: state.permitTypes.length ? state.permitTypes.map(t=>{ const u=permitUsedDays(t.id); return [t.name, fmtPermitDays(t.totalDays), fmtPermitDays(u), fmtPermitDays(t.totalDays-u)]; }) : [{span:'Sin permisos'}]}
+  ];
+  state.permitTypes.forEach(t=>{
+    const rows = permitReportRows(t);
+    blocks.push({type:'h', text:t.name});
+    if(t.note) blocks.push({type:'note', text:t.note});
+    blocks.push({type:'table', cols:[{h:'Fecha',w:110},{h:'Observación',w:200},{h:'Usado',w:110,align:'right'},{h:'Quedan',w:110,align:'right'}],
+      rows: rows.length ? rows.map(({u,bal})=>[shortDateLabel(u.date), u.note||'', '-'+fmtUsageAmount(u), fmtPermitDays(bal)]) : [{span:'Sin días ni horas usados'}]});
+  });
+  return { title:'Informe de Permisos', subtitle:'Un día de permiso = '+fmtHM(permitDayHours()), meta:'Generado el '+gen, blocks };
+}
+
 function getReportEntries(){
   if(reportPeriodType==='day') return entriesForDate(reportDayValue);
   if(reportPeriodType==='month') return state.entries.filter(e=>monthKey(e.date)===reportMonthValue);
@@ -2548,16 +2705,15 @@ function attachContentHandlers(){
     window.print();
   });
   document.getElementById('savePdfBtn')?.addEventListener('click', ()=>{
-    const el = document.getElementById('printReport');
-    el.innerHTML = buildPrintHTML();
-    showToast('En el cuadro que se abre, elige "Guardar como PDF"');
+    deliverPdf('informe-rotaciones-'+todayStr()+'.pdf','Informe de Rotación de Tareas', taskReportDoc());
+  });
+  document.getElementById('permitPrintBtn')?.addEventListener('click', ()=>{
+    document.getElementById('printReport').innerHTML = buildPermitPrintHTML();
     window.print();
   });
-  ['permitPrintBtn','permitPdfBtn'].forEach(id=>document.getElementById(id)?.addEventListener('click', ()=>{
-    document.getElementById('printReport').innerHTML = buildPermitPrintHTML();
-    if(id==='permitPdfBtn') showToast('En el cuadro que se abre, elige "Guardar como PDF"');
-    window.print();
-  }));
+  document.getElementById('permitPdfBtn')?.addEventListener('click', ()=>{
+    deliverPdf('informe-permisos-'+todayStr()+'.pdf','Informe de Permisos', permitReportDoc());
+  });
   document.getElementById('permitShareBtn')?.addEventListener('click', async ()=>{
     const text = buildPermitText();
     if(navigator.share){
